@@ -3,14 +3,12 @@ import { SiPolestar } from "react-icons/si";
 import { Link } from "react-router-dom";
 import EmblaCarousel from "@/components/ui/EmblaCarousel";
 import { projects } from "@/data/projects";
-import { useClock } from "@/hooks/useClock";
+import Clock from "@/components/Clock";
 
 const Home = () => {
-  const time = useClock();
-
   return (
     <>
-      <nav className="peer/hover fixed z-20 bottom-4 left-1/2 -translate-x-1/2 min-w-60 flex justify-between font-InterTight text-xl p-4 backdrop-blur-[80px] rounded-sm">
+      <nav className="peer/hover fixed z-20 bottom-4 left-1/2 -translate-x-1/2 min-w-60 flex justify-between font-InterTight text-xl p-4 bg-bgPrimary/55 backdrop-blur-md rounded-sm">
         <Link to="/projects">
           <DecryptedText
             text="Projects"
@@ -20,7 +18,7 @@ const Home = () => {
             encryptedClassName="text-[#c0561f]"
           />
         </Link>
-        <div className="absolute left-1/2">=</div>
+        <div className="absolute left-1/2 -translate-x-1/2">=</div>
         <Link to="/about">
           <DecryptedText
             text="About"
@@ -62,7 +60,7 @@ const Home = () => {
             >
               Contact
             </a>
-            <time>{time}</time>
+            <Clock />
           </div>
         </div>
 

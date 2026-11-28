@@ -1,11 +1,12 @@
 import { Route, Routes, useLocation } from "react-router-dom";
-import { useLayoutEffect, useRef } from "react";
+import { Suspense, lazy, useLayoutEffect, useRef, useState } from "react";
 import Home from "./pages/home";
-import Projects from "./pages/projects";
-import About from "./pages/about";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import NotFound from "./pages/notFound";
+
+const Projects = lazy(() => import("./pages/projects"));
+const About = lazy(() => import("./pages/about"));
+const NotFound = lazy(() => import("./pages/notFound"));
 
 function App() {
   const location = useLocation();
@@ -13,31 +14,47 @@ function App() {
   const comp = useRef(null);
   const validRoutes = ["/", "/projects", "/about"];
   const hideIntro = !validRoutes.includes(location.pathname);
+  const [introDone, setIntroDone] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      sessionStorage.getItem("intro_seen") === "1",
+  );
+  const showIntro = !hideIntro && !introDone;
 
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
+    if (!showIntro) return;
 
-      tl.from("#intro-slider", {
-        delay: 0.5,
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          sessionStorage.setItem("intro_seen", "1");
+          setIntroDone(true);
+        },
+      });
+
+      tl.from("#title", {
+        opacity: 0,
+        y: 24,
+        duration: 1,
+        delay: 0.15,
+        ease: "power2.out",
       })
-        .from("#title", {
-          opacity: 0,
-          y: 30,
-        })
         .to("#title", {
           opacity: 0,
-          y: -30,
-          delay: 1,
+          y: -20,
+          duration: 0.3,
+          delay: 0.35,
+          ease: "power2.in",
         })
         .to("#intro-slider", {
           xPercent: -100,
-          duration: 1.3,
+          duration: 0.6,
+          ease: "power3.inOut",
         });
     }, comp);
 
     return () => ctx.revert();
-  }, []);
+  }, [showIntro]);
 
   useGSAP(() => {
     gsap.fromTo(
@@ -54,10 +71,10 @@ function App() {
 
   return (
     <div className="relative" ref={comp}>
-      {!hideIntro && (
+      {showIntro && (
         <div
           id="intro-slider"
-          className="h-screen p-8 bg-txtPrimary text-bgPrimary absolute top-0 left-0 font-CabinetGrotesk z-10 w-full flex justify-center items-center tracking-tight"
+          className="h-screen p-8 bg-txtPrimary text-bgPrimary fixed inset-0 font-CabinetGrotesk z-99999 w-full flex justify-center items-center tracking-tight"
         >
           <h1 id="title" className="text-[14cqw]">
             Hi There!
@@ -65,12 +82,14 @@ function App() {
         </div>
       )}
       <div id="page" ref={container}>
-        <Routes location={location} key={location.pathname}>
-          <Route path="/" element={<Home />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/about" element={<About />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<div className="h-screen bg-bgPrimary" />}>
+          <Routes location={location} key={location.pathname}>
+            <Route path="/" element={<Home />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/about" element={<About />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </div>
     </div>
   );

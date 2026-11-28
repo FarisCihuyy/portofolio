@@ -33,7 +33,7 @@ const Projects = () => {
   }, []);
 
   useGSAP(() => {
-    ScrollSmoother.create({
+    const smoother = ScrollSmoother.create({
       wrapper: "#scroll-wrapper",
       content: "#scroll-content",
       smooth: 2,
@@ -41,6 +41,8 @@ const Projects = () => {
       effects: true,
       normalizeScroll: true,
     });
+
+    return () => smoother.kill();
   });
 
   useGSAP(() => {
@@ -70,42 +72,40 @@ const Projects = () => {
     const contents = gsap.utils.toArray(".content");
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 1024px)", () => {
+    const setupPinTriggers = (start) => {
+      const allPinTargets = [];
+
       contents.forEach((content, i) => {
         const parent = content.closest(".parent");
+        const pinTargets = content.querySelectorAll(".content-pin");
+        allPinTargets.push(...pinTargets);
+
+        const syncPin = (self) => {
+          gsap.set(pinTargets, {
+            y: self.progress * (self.end - self.start),
+            force3D: true,
+          });
+        };
 
         ScrollTrigger.create({
           trigger: content,
-          start: "top top",
+          start,
           end: "+=60%",
-          pin: true,
-          pinSpacing: true,
           onEnter: () => setCounter(i + 1),
           onEnterBack: () => setCounter(i + 1),
           onToggle: (self) => {
             parent.classList.toggle("active", self.isActive);
           },
+          onUpdate: syncPin,
+          onRefresh: syncPin,
         });
       });
-    });
 
-    mm.add("(max-width: 1023px)", () => {
-      contents.forEach((content, i) => {
-        const parent = content.closest(".parent");
+      return () => gsap.set(allPinTargets, { clearProps: "transform" });
+    };
 
-        ScrollTrigger.create({
-          trigger: content,
-          start: "top 140px",
-          end: "+=60%",
-          pin: true,
-          onEnter: () => setCounter(i + 1),
-          onEnterBack: () => setCounter(i + 1),
-          onToggle: (self) => {
-            parent.classList.toggle("active", self.isActive);
-          },
-        });
-      });
-    });
+    mm.add("(min-width: 1024px)", () => setupPinTriggers("top top"));
+    mm.add("(max-width: 1023px)", () => setupPinTriggers("top 140px"));
 
     return () => mm.revert();
   });
@@ -134,7 +134,7 @@ const Projects = () => {
       <div className="peer/hover group fixed z-40 left-1/2 max-lg:-translate-x-1/2 bottom-4 w-full max-w-4/5 md:max-w-1/3 flex justify-between items-center rounded-md p-0.5 bg-bgPrimary/50 backdrop-blur pr-4 ml-4">
         <Link
           to="/"
-          className="flex items-center justify-center absolute -left-10 size-8 rounded-full bg-txtPrimary/50 backdrop-blur lg:opacity-0 cursor-pointer transition-opacity group-hover:opacity-100"
+          className="flex items-center justify-center absolute -left-10 size-8 rounded-full bg-txtPrimary/50 backdrop-blur cursor-pointer transition-opacity"
         >
           <AiOutlineHome className="text-2xl" />
         </Link>
@@ -142,8 +142,9 @@ const Projects = () => {
           <div className="w-28 h-full rounded-sm overflow-hidden">
             <img
               className="aspect-4/3"
-              src={projects[counter - 1].src}
+              src={projects[counter - 1].thumb || projects[counter - 1].src}
               alt={projects[counter - 1].name}
+              decoding="async"
             />
           </div>
           <div>
@@ -151,14 +152,24 @@ const Projects = () => {
             <h2 className="text-xl">{projects[counter - 1].name}</h2>
           </div>
         </div>
-        <div className="justify-self-end text-xl px-2 bg-txtPrimary rounded-full text-bgPrimary py-0.5">
-          {projects[counter - 1].live ? (
-            <a href={projects[counter - 1].live} target="_blank">
-              <GoArrowUpRight />
+        <div className="justify-self-end flex gap-x-2">
+          {projects[counter - 1].github && (
+            <a
+              href={projects[counter - 1].github}
+              target="_blank"
+              className="p-2 bg-txtPrimary rounded-full text-bgPrimary"
+            >
+              <FaGithub className="size-5" />
             </a>
-          ) : (
-            <a href={projects[counter - 1].github} target="_blank">
-              <FaGithub />
+          )}
+
+          {projects[counter - 1].live && (
+            <a
+              href={projects[counter - 1].live}
+              target="_blank"
+              className="p-2 bg-txtPrimary rounded-full text-bgPrimary"
+            >
+              <GoArrowUpRight className="size-5" />
             </a>
           )}
         </div>
@@ -170,34 +181,40 @@ const Projects = () => {
       >
         <div id="scroll-content">
           {projects &&
-            projects.map((projects) => (
+            projects.map((project, index) => (
               <section
-                key={projects.name}
+                key={project.name}
                 className="parallax-section relative h-[calc(100vh+10rem)] overflow-hidden"
               >
-                <div
-                  className="parallax-bg absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${projects.src})` }}
+                <img
+                  src={project.src}
+                  alt={project.alt}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  className="parallax-bg absolute inset-0 size-full object-cover object-center"
                 />
                 <div className="parent absolute inset-0 flex lg:justify-end">
                   <div className="content absolute lg:left-1/2 w-full md:w-1/2 max-w-4/5 md:max-w-none p-4">
-                    <DecryptedText
-                      text={projects.name}
-                      sequential={true}
-                      speed={50}
-                      animateOn="view"
-                      characters="!#$%&()+/<=>?@[]{|}"
-                      className="font-CabinetGrotesk font-bold uppercase text-5xl md:text-6xl"
-                      encryptedClassName="text-5xl md:text-6xl text-[#b04f3a]"
-                    />
-                    <div className="space-y-4 mt-12">
-                      <div className="flex gap-2">
-                        {projects.tags.map((tag, i) => (
+                    <div className="content-pin">
+                      <DecryptedText
+                        text={project.name}
+                        sequential={true}
+                        speed={50}
+                        animateOn="view"
+                        characters="!#$%&()+/<=>?@[]{|}"
+                        className="font-CabinetGrotesk font-bold uppercase text-5xl md:text-6xl"
+                        encryptedClassName="text-5xl md:text-6xl text-[#b04f3a]"
+                      />
+                      <div className="flex gap-2 mt-12">
+                        {project.tags.map((tag, i) => (
                           <Tag key={i} label={tag} />
                         ))}
                       </div>
+                    </div>
+                    <div className="content-pin isolate mt-4">
                       <TextType
-                        text={projects.description}
+                        text={project.description}
                         as="p"
                         className="font-CabinetGrotesk text-lg"
                         variableSpeed={{ min: 5, max: 20 }}

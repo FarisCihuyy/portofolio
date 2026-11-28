@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
-import { useClock } from "@/hooks/useClock";
+import Clock from "@/components/Clock";
 import TextType from "@/components/TextType";
 import { useEffect, useState } from "react";
 import {
@@ -29,9 +29,7 @@ import { Link } from "react-router-dom";
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 const About = () => {
-  const time = useClock();
   const [activeSection, setActiveSection] = useState("intro");
-  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     const sections = document.querySelectorAll("section");
@@ -57,7 +55,7 @@ const About = () => {
   }, []);
 
   useGSAP(() => {
-    ScrollSmoother.create({
+    const smoother = ScrollSmoother.create({
       wrapper: "#scroll-wrapper",
       content: "#scroll-content",
       smooth: 1.5,
@@ -66,6 +64,8 @@ const About = () => {
       normalizeScroll: true,
       ignoreMobileResize: true,
     });
+
+    return () => smoother.kill();
   });
 
   useGSAP(() => {
@@ -96,57 +96,43 @@ const About = () => {
   });
 
   useGSAP(() => {
-    if (window.innerWidth < 768) return;
+    const mm = gsap.matchMedia();
 
-    ScrollTrigger.create({
-      trigger: ".label",
-      start: "top -8px",
-      end: "+=60%",
-      pin: true,
-      pinSpacing: true,
+    mm.add("(min-width: 768px)", () => {
+      ScrollTrigger.create({
+        trigger: ".label",
+        start: "top -8px",
+        end: "+=60%",
+        pin: true,
+        pinSpacing: true,
+      });
     });
+
+    return () => mm.revert();
   });
 
   return (
     <>
-      <nav
-        onMouseEnter={() => setIsOpen(true)}
-        onMouseLeave={() => setIsOpen(false)}
-        onClick={() => setIsOpen(!isOpen)}
-        className="peer/hover fixed z-50 bottom-6 right-6 flex items-center gap-2"
-      >
-        <div
-          className={`origin-right h-10 min-w-44 px-4 flex items-center justify-between bg-bgPrimary/50 rounded border border-txtPrimary/50 transition-transform duration-300 ${isOpen ? "scale-x-100" : "scale-x-0"}`}
-        >
-          <Link to="/">
-            <DecryptedText
-              text="Home"
-              sequential={true}
-              speed={40}
-              characters="!#$%&()+/<=>?@[]{|}"
-              encryptedClassName="text-[#c0561f]"
-            />
-          </Link>
-          <div className="absolute left-1/2">|</div>
-          <Link to="/projects">
-            <DecryptedText
-              text="Projects"
-              sequential={true}
-              speed={40}
-              characters="!#$%&()+/<=>?@[]{|}"
-              encryptedClassName="text-[#b04f3a]"
-            />
-          </Link>
-        </div>
-
-        <button className="relative size-10 bg-bgPrimary/50 rounded border border-txtPrimary/50 flex items-center justify-center">
-          <span
-            className={`absolute w-5 h-0.5 bg-txtPrimary transition-all duration-300 ${isOpen ? "rotate-45" : "-translate-y-1"}`}
+      <nav className="peer/hover fixed z-20 bottom-4 left-1/2 -translate-x-1/2 min-w-60 flex justify-between font-InterTight text-xl p-4 bg-bgPrimary/55 backdrop-blur-md rounded-sm">
+        <Link to="/">
+          <DecryptedText
+            text="Home"
+            sequential={true}
+            speed={40}
+            characters="!#$%&()+/<=>?@[]{|}"
+            encryptedClassName="text-[#c0561f]"
           />
-          <span
-            className={`absolute w-5 h-0.5 bg-txtPrimary transition-all duration-300 ${isOpen ? "-rotate-45" : "translate-y-1"}`}
+        </Link>
+        <div className="absolute left-1/2 -translate-x-1/2">=</div>
+        <Link to="/projects">
+          <DecryptedText
+            text="Projects"
+            sequential={true}
+            speed={40}
+            characters="!#$%&()+/<=>?@[]{|}"
+            encryptedClassName="text-[#b04f3a]"
           />
-        </button>
+        </Link>
       </nav>
       <main className="transition-opacity peer-hover/hover:opacity-70">
         <div className="hidden lg:block h-screen fixed z-50 inset-0 pointer-events-none">
@@ -163,8 +149,10 @@ const About = () => {
             >
               <div className="parallax-bg h-full absolute left-0 -bottom-1/12 lg:bottom-0 lg:-top-[40%]">
                 <img
-                  src="images/about.png"
+                  src="/images/about.webp"
                   alt="THIS DUDE IS NOT ME!"
+                  decoding="async"
+                  fetchPriority="high"
                   className="w-full scale-140 lg:w-[60%] h-auto grayscale-50"
                 />
               </div>
@@ -181,7 +169,7 @@ const About = () => {
                     >
                       Contact
                     </a>
-                    <time className="text-xl h-fit">{time}</time>
+                    <Clock className="text-xl h-fit" />
                   </header>
                   <TextType
                     text="I’m a Frontend Web Developer who’s passionate about building clean, responsive, and user-friendly interfaces using JavaScript or Typescript. I enjoy learning new technologies, improving my coding skills, and turning ideas into real, functional web experiences.

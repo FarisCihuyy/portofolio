@@ -43,16 +43,20 @@ const EmblaCarousel = ({ slides }) => {
         <div ref={mainRef} className="h-full overflow-hidden">
           <div className="flex h-full">
             {slides.map((slide, i) => (
-              <div
-                key={i}
-                style={{ backgroundImage: `url(${slide.src})` }}
-                className="shrink-0 size-full bg-cover bg-center"
-              ></div>
+              <div key={i} className="shrink-0 size-full overflow-hidden">
+                <img
+                  src={slide.thumb || slide.src}
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  className="size-full object-cover blur-md scale-110"
+                />
+              </div>
             ))}
           </div>
         </div>
       </div>
-      <div className="absolute inset-0 backdrop-blur">
+      <div className="absolute inset-0 bg-bgPrimary/25">
         <div className="max-md:w-11/12 w-full max-w-150 absolute top-1/2 left-1/2 -translate-1/2 h-52 bg-bgPrimary/80 rounded-sm overflow-hidden">
           <div className="absolute w-[calc(50%+8px)] rounded h-full border-[1.5px] left-1/2 -translate-x-1/2" />
           <div className="rounded-sm overflow-hidden flex h-full p-1.5">
@@ -68,13 +72,16 @@ const EmblaCarousel = ({ slides }) => {
                       key={i}
                       onMouseDown={() => setGrap(true)}
                       onMouseUp={() => setGrap(false)}
+                      onMouseLeave={() => setGrap(false)}
                       onClick={() => onThumbClick(i)}
                     >
                       <div className="h-full">
                         <img
-                          src={slide.src}
+                          src={slide.thumb || slide.src}
                           alt={slide.alt}
                           title={slide.name}
+                          loading={i < 3 ? "eager" : "lazy"}
+                          decoding="async"
                           className="object-cover w-full h-full rounded"
                         />
                       </div>
