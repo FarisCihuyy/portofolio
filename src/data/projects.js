@@ -55,6 +55,17 @@ export const projects = [
     github: "https://github.com/FarisCihuyy/pilates-reservation",
   },
   {
+    src: "/images/freshortrash.webp",
+    thumb: "/images/thumbs/freshortrash.webp",
+    alt: "Fresh or Trash",
+    name: "Fresh or Trash",
+    tags: ["Frontend"],
+    description:
+      "Fresh or Trash is a website that can classify the condition of fruit based on visual analysis.",
+    live: "https://freshortrash.farissulianto.my.id/",
+    github: null,
+  },
+  {
     src: "/images/modesy.webp",
     thumb: "/images/thumbs/modesy.webp",
     alt: "Modesy-clone",

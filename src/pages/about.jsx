@@ -288,8 +288,10 @@ Currently, I’m focused on growing my portfolio through hands-on projects that 
                     <SiPolestar className="text-3xl" />
                   </span>
                   <h1 className="text-4xl md:text-7xl text-center">
-                    “ I used to avoid math. <br /> Now I solve problems for a
-                    living.
+                    “ If other can do it. <br /> good for them{" "}
+                    <span className="block italic font-light text-right font-CabinetGrotesk text-2xl  md:text-4xl">
+                      I quit
+                    </span>
                   </h1>
                   <span className="absolute -bottom-2 -right-2 opacity-60">
                     <SiPolestar className="text-3xl" />
