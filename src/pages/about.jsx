@@ -190,7 +190,7 @@ Currently, I’m focused on growing my portfolio through hands-on projects that 
                 {journeys.map((journey) => (
                   <Card
                     key={journey.id}
-                    className="col-span-1 bg-transparent text-txtPrimary font-CabinetGrotesk p-4 border-none"
+                    className="group col-span-1 bg-transparent text-txtPrimary font-CabinetGrotesk p-4 border-none"
                   >
                     <CardHeader className="px-0">
                       <CardTitle className="text-4xl uppercase leading-[1.1] min-h-[2.2em] line-clamp-2 text-ellipsis">
@@ -203,12 +203,16 @@ Currently, I’m focused on growing my portfolio through hands-on projects that 
                           animateOn="view"
                         />
                       </CardTitle>
-                      <CardAction>
+                      <CardAction className="group-last:hidden">
                         <GoArrowRight className="text-2xl stroke-1" />
                       </CardAction>
                     </CardHeader>
-                    <CardContent className="mt-4 lg:mt-12">
-                      <Tag label={journey.date} className="w-fit mb-4" />
+                    <CardContent className="mt-4 lg:mt-8">
+                      <div className="flex gap-2 items-center flex-nowrap">
+                        {journey.tags.map((item) => (
+                          <Tag label={item} className="w-fit mb-4 capitalize" />
+                        ))}
+                      </div>
                       <TextType
                         text={journey.description}
                         as="p"
@@ -236,7 +240,7 @@ Currently, I’m focused on growing my portfolio through hands-on projects that 
                     <AccordionItem
                       key={service.id}
                       value={service.id}
-                      className="group px-4 rounded-md opacity-30 bg-[#292c2e] transition-opacity [&[data-state=open]]:opacity-100"
+                      className="group px-4 rounded-md opacity-30 bg-[#292c2e] transition-opacity hover:opacity-100 [&[data-state=open]]:opacity-100"
                     >
                       <AccordionTrigger className="text-2xl md:text-3xl">
                         <DecryptedText
